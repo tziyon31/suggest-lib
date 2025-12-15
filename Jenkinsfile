@@ -9,7 +9,10 @@ pipeline {
   environment {
     MAVEN_SETTINGS_FILE_ID      = 'artifactory-maven-settings'
     ARTIFACTORY_CREDENTIALS_ID  = 'artifactory-jenkins'
+
     IS_RELEASE_BRANCH           = "${env.BRANCH_NAME?.startsWith('release/')}"
+    IS_MAIN_BRANCH              = "${env.BRANCH_NAME == 'main'}"
+    IS_FEATURE_BRANCH           = "${env.BRANCH_NAME?.startsWith('feature/')}"
   }
 
   stages {
@@ -30,16 +33,22 @@ pipeline {
             variable: 'MAVEN_SETTINGS'
           )
         ]) {
-          sh """
-            mvn -s "${MAVEN_SETTINGS}" versions:set -DnewVersion=${env.FULL_VERSION} -B
-          """
+          dir('suggest-lib') {
+            sh """
+              mvn -s "${MAVEN_SETTINGS}" versions:set -DnewVersion=${env.FULL_VERSION} -B
+            """
+          }
         }
       }
     }
 
     stage('Compile & Test') {
       when {
-        expression { env.IS_RELEASE_BRANCH == 'true' }
+        anyOf {
+          expression { env.IS_RELEASE_BRANCH == 'true' }
+          expression { env.IS_MAIN_BRANCH == 'true' }
+          expression { env.IS_FEATURE_BRANCH == 'true' }
+        }
       }
       steps {
         configFileProvider([
@@ -48,16 +57,21 @@ pipeline {
             variable: 'MAVEN_SETTINGS'
           )
         ]) {
-          sh """
-            mvn -s "${MAVEN_SETTINGS}" verify -B
-          """
+          dir('suggest-lib') {
+            sh """
+              mvn -s "${MAVEN_SETTINGS}" verify -B
+            """
+          }
         }
       }
     }
 
     stage('Publish') {
       when {
-        expression { env.IS_RELEASE_BRANCH == 'true' }
+        anyOf {
+          expression { env.IS_RELEASE_BRANCH == 'true' }
+          expression { env.IS_MAIN_BRANCH == 'true' }
+        }
       }
       steps {
         withCredentials([
@@ -73,9 +87,11 @@ pipeline {
               variable: 'MAVEN_SETTINGS'
             )
           ]) {
-            sh """
-              mvn -s "${MAVEN_SETTINGS}" deploy -DskipTests -B
-            """
+            dir('suggest-lib') {
+              sh """
+                mvn -s "${MAVEN_SETTINGS}" deploy -DskipTests -B
+              """
+            }
           }
         }
       }
@@ -83,6 +99,7 @@ pipeline {
 
     stage('Git Tagging') {
       when {
+      
         expression { env.IS_RELEASE_BRANCH == 'true' }
       }
       steps {
@@ -106,7 +123,7 @@ pipeline {
             echo "[TAG] Creating Git tag v${env.FULL_VERSION}..."
             git tag "v${env.FULL_VERSION}"
 
-            echo "[TAG]    Pushing tag to remote..."
+            echo "[TAG] Pushing tag to remote..."
             git push origin "v${env.FULL_VERSION}"
 
             echo "✓ Tag pushed successfully: v${env.FULL_VERSION}"
