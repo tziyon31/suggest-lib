@@ -9,7 +9,10 @@ pipeline {
   environment {
     MAVEN_SETTINGS_FILE_ID      = 'artifactory-maven-settings'
     ARTIFACTORY_CREDENTIALS_ID  = 'artifactory-jenkins'
+
     IS_RELEASE_BRANCH           = "${env.BRANCH_NAME?.startsWith('release/')}"
+    IS_MAIN_BRANCH              = "${env.BRANCH_NAME == 'main'}"
+    IS_FEATURE_BRANCH           = "${env.BRANCH_NAME?.startsWith('feature/')}"
   }
 
   stages {
@@ -41,7 +44,11 @@ pipeline {
 
     stage('Compile & Test') {
       when {
-        expression { env.IS_RELEASE_BRANCH == 'true' }
+        anyOf {
+          expression { env.IS_RELEASE_BRANCH == 'true' }
+          expression { env.IS_MAIN_BRANCH == 'true' }
+          expression { env.IS_FEATURE_BRANCH == 'true' }
+        }
       }
       steps {
         configFileProvider([
@@ -61,7 +68,10 @@ pipeline {
 
     stage('Publish') {
       when {
-        expression { env.IS_RELEASE_BRANCH == 'true' }
+        anyOf {
+          expression { env.IS_RELEASE_BRANCH == 'true' }
+          expression { env.IS_MAIN_BRANCH == 'true' }
+        }
       }
       steps {
         withCredentials([
@@ -89,6 +99,7 @@ pipeline {
 
     stage('Git Tagging') {
       when {
+      
         expression { env.IS_RELEASE_BRANCH == 'true' }
       }
       steps {
