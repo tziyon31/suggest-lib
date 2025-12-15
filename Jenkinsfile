@@ -111,7 +111,7 @@ pipeline {
           )
         ]) {
           sh """
-            echo "   [CLEANUP] Cleaning workspace..."
+            echo "[CLEANUP] Cleaning workspace..."
             git clean -fdx || true
 
             echo "[TAG] Configuring Git remote with credentials..."
