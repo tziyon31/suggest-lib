@@ -106,7 +106,7 @@ pipeline {
             echo "[TAG] Creating Git tag v${env.FULL_VERSION}..."
             git tag "v${env.FULL_VERSION}"
 
-            echo "[TAG] Pushing tag to remote..."
+            echo "[TAG]    Pushing tag to remote..."
             git push origin "v${env.FULL_VERSION}"
 
             echo "✓ Tag pushed successfully: v${env.FULL_VERSION}"
