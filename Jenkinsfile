@@ -32,9 +32,11 @@ pipeline {
             variable: 'MAVEN_SETTINGS'
           )
         ]) {
-          sh """
-            mvn -s "${MAVEN_SETTINGS}" versions:set -DnewVersion=${env.FULL_VERSION} -B
-          """
+          dir('suggest-lib') {
+            sh """
+              mvn -s "${MAVEN_SETTINGS}" versions:set -DnewVersion=${env.FULL_VERSION} -B
+            """
+          }
         }
       }
     }
@@ -54,9 +56,11 @@ pipeline {
             variable: 'MAVEN_SETTINGS'
           )
         ]) {
-          sh """
-            mvn -s "${MAVEN_SETTINGS}" verify -B
-          """
+          dir('suggest-lib') {
+            sh """
+              mvn -s "${MAVEN_SETTINGS}" verify -B
+            """
+          }
         }
       }
     }
@@ -82,9 +86,11 @@ pipeline {
               variable: 'MAVEN_SETTINGS'
             )
           ]) {
-            sh """
-              mvn -s "${MAVEN_SETTINGS}" deploy -DskipTests -B
-            """
+            dir('suggest-lib') {
+              sh """
+                mvn -s "${MAVEN_SETTINGS}" deploy -DskipTests -B
+              """
+            }
           }
         }
       }
