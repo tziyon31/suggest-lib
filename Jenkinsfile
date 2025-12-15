@@ -103,7 +103,7 @@ pipeline {
 
             git config remote.origin.url "https://${GIT_USER}:${GIT_PASSWORD}@gitlab.com/tziyon31/suggest-lib.git"
 
-            echo "[TAG] Creating Git tag v${env.FULL_VERSION}..."
+            echo "  [TAG] Creating Git tag v${env.FULL_VERSION}..."
             git tag "v${env.FULL_VERSION}"
 
             echo "[TAG]    Pushing tag to remote..."
