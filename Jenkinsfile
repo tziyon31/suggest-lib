@@ -114,6 +114,9 @@ pipeline {
             echo "[CLEANUP] Cleaning workspace..."
             git clean -fdx || true
 
+            echo "[CHECK] git status after cleanup:"
+            git status
+
             echo "[TAG] Configuring Git remote with credentials..."
             git config user.name "${GIT_USER}"
             git config user.email "jenkins@gitlab.com"
